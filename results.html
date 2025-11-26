@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resultados - Dicionário Multi-idioma</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/animejs/3.2.1/anime.min.js"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #ea4394;
+            --secondary-color: #ffffff;
+            --accent-color: #ea4394;
+            --text-primary: #2C2C2C;
+            --text-secondary: #666666;
+        }
+        
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--secondary-color);
+            color: var(--text-primary);
+        }
+        
+        .title-font {
+            font-family: 'Playfair Display', serif;
+        }
+        
+        .word-header {
+            background: linear-gradient(135deg, var(--primary-color) 0%, #f28ebf 100%);
+        }
+        
+        .definition-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 4px 20px rgba(139, 69, 19, 0.1);
+            transition: all 0.3s ease;
+        }
+        
+        .definition-card:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 30px rgba(139, 69, 19, 0.15);
+        }
+        
+        .synonym-chip {
+            background: var(--accent-color);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .synonym-chip:hover {
+            transform: scale(1.05);
+            background: #ea4394;
+        }
+        
+        .antonym-chip {
+            background: #ea4394;
+            color: white;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .example-card {
+            background: #f8f9fa;
+            border-left: 4px solid var(--accent-color);
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin: 8px 0;
+        }
+        
+        .translation-badge {
+            background: var(--primary-color);
+            color: white;
+            padding: 4px 8px;
+            border-radius: 12px;
+            font-size: 10px;
+            font-weight: 600;
+        }
+        
+        .fade-in {
+            opacity: 0;
+            transform: translateY(20px);
+        }
+        
+        .fade-in.visible {
+            opacity: 1;
+            transform: translateY(0);
+            transition: all 0.6s ease;
+        }
+        
+        .bottom-nav {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            border-top: 1px solid rgba(139, 69, 19, 0.1);
+        }
+        
+        .nav-item {
+            transition: all 0.3s ease;
+        }
+        
+        .nav-item.active {
+            color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+        
+        .floating-action {
+            position: fixed;
+            bottom: 80px;
+            right: 16px;
+            z-index: 40;
+        }
+        
+        .action-btn {
+            width: 56px;
+            height: 56px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
+            transition: all 0.3s ease;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.1);
+        }
+        
+        .expandable-section {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+        }
+        
+        .expandable-section.expanded {
+            max-height: 500px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <div class="word-header text-white">
+        <div class="px-4 pt-12 pb-6">
+            <div class="flex items-center justify-between mb-4">
+                <button onclick="goBack()" class="text-white">
+                    <i class="fas fa-arrow-left text-xl"></i>
+                </button>
+                <div class="flex gap-2">
+                    <button onclick="toggleFavorite()" id="favoriteBtn" class="text-white">
+                        <i class="far fa-heart text-xl"></i>
+                    </button>
+                    <button onclick="shareWord()" class="text-white">
+                        <i class="fas fa-share-alt text-xl"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div id="wordHeader" class="text-center">
+                <!-- Word header content will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="px-4 -mt-4 relative z-10 pb-20">
+        <!-- Definitions Section -->
+        <div class="definition-card p-6 mb-4 fade-in">
+            <div id="definitionsContent">
+                <!-- Definitions will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Synonyms Section -->
+        <div class="definition-card p-6 mb-4 fade-in" id="synonymsSection">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-link mr-2 text-pink-600"></i>
+                    Sinônimos
+                </h3>
+                <button onclick="toggleSection('synonyms')" class="text-gray-400">
+                    <i class="fas fa-chevron-down" id="synonymsIcon"></i>
+                </button>
+            </div>
+            <div id="synonymsContent" class="expandable-section">
+                <!-- Synonyms will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Antonyms Section -->
+        <div class="definition-card p-6 mb-4 fade-in" id="antonymsSection">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-unlink mr-2 text-red-500"></i>
+                    Antônimos
+                </h3>
+                <button onclick="toggleSection('antonyms')" class="text-gray-400">
+                    <i class="fas fa-chevron-down" id="antonymsIcon"></i>
+                </button>
+            </div>
+            <div id="antonymsContent" class="expandable-section">
+                <!-- Antonyms will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Examples Section -->
+        <div class="definition-card p-6 mb-4 fade-in" id="examplesSection">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-quote-left mr-2 text-blue-500"></i>
+                    Exemplos de Uso
+                </h3>
+                <button onclick="toggleSection('examples')" class="text-gray-400">
+                    <i class="fas fa-chevron-down" id="examplesIcon"></i>
+                </button>
+            </div>
+            <div id="examplesContent" class="expandable-section">
+                <!-- Examples will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Etymology Section -->
+        <div class="definition-card p-6 mb-4 fade-in" id="etymologySection">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-lg font-semibold text-gray-800">
+                    <i class="fas fa-scroll mr-2 text-green-600"></i>
+                    Etimologia
+                </h3>
+                <button onclick="toggleSection('etymology')" class="text-gray-400">
+                    <i class="fas fa-chevron-down" id="etymologyIcon"></i>
+                </button>
+            </div>
+            <div id="etymologyContent" class="expandable-section">
+                <!-- Etymology will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Translations Section -->
+        <div class="definition-card p-6 mb-4 fade-in" id="translationsSection">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                <i class="fas fa-globe mr-2 text-purple-500"></i>
+                Traduções
+            </h3>
+            <div id="translationsContent">
+                <!-- Translations will be populated by JavaScript -->
+            </div>
+        </div>
+
+        <!-- Related Words -->
+        <div class="definition-card p-6 mb-4 fade-in" id="relatedSection">
+            <h3 class="text-lg font-semibold text-gray-800 mb-4">
+                <i class="fas fa-project-diagram mr-2 text-indigo-500"></i>
+                Palavras Relacionadas
+            </h3>
+            <div id="relatedContent">
+                <!-- Related words will be populated by JavaScript -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Action Button -->
+    <div class="floating-action">
+        <button onclick="scrollToTop()" class="action-btn bg-gradient-to-r from-pink-600 to-pink-500 text-white">
+            <i class="fas fa-arrow-up"></i>
+        </button>
+    </div>
+
+    <!-- Bottom Navigation -->
+    <nav class="bottom-nav fixed bottom-0 left-0 right-0 px-4 py-2 z-50">
+        <div class="flex justify-around items-center">
+            <button class="nav-item flex flex-col items-center py-2" onclick="goHome()">
+                <i class="fas fa-home text-lg mb-1"></i>
+                <span class="text-xs">Início</span>
+            </button>
+            <button class="nav-item flex flex-col items-center py-2" onclick="showFavorites()">
+                <i class="fas fa-heart text-lg mb-1"></i>
+                <span class="text-xs">Favoritos</span>
+            </button>
+            <button class="nav-item flex flex-col items-center py-2" onclick="showHistory()">
+                <i class="fas fa-clock text-lg mb-1"></i>
+                <span class="text-xs">Histórico</span>
+            </button>
+            <button class="nav-item flex flex-col items-center py-2" onclick="showSettings()">
+                <i class="fas fa-cog text-lg mb-1"></i>
+                <span class="text-xs">Ajustes</span>
+            </button>
+        </div>
+    </nav>
+
+    <!-- Scripts -->
+    <script src="database.js"></script>
+    <script src="results.js"></script>
+</body>
+</html>
